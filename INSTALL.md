@@ -6,6 +6,8 @@
     
     `cd server; go build`
 
+   Run `./server --help` (or `./server -h`) to see the options before configuring the server.
+
 3. Copy the executable, `server` and the
 client file `rolld-client.html` to wherever they will live on your server.
 
