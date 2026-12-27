@@ -30,6 +30,19 @@ func main() {
 	argsWithoutProg := os.Args[1:]
 	for i := 0; i < len(argsWithoutProg); i++ {
 		switch strings.ToLower(argsWithoutProg[i]) {
+		case "-h", "--help":
+			fmt.Printf(`Usage: %s [--no-cache]
+
+  -h, --help  Print this help and exit.
+  --no-cache  Read rolld-client.html from disk on every client request.
+
+Required environment variables when starting the server:
+  ROLLD_SERVER_ADDRESS   HTTPS listen address (e.g. :443)
+  ROLLD_DATABASE_FILE    SQLite database path
+  ROLLD_SERVER_CERTPATH  TLS certificate path
+  ROLLD_SERVER_KEYPATH   TLS private key path
+`, os.Args[0])
+			return
 		case "--no-cache":
 			dontCache = true
 		}
