@@ -350,17 +350,19 @@
             let messageSocketError = function(e) {
                 if (e.currentTarget.readyState !== e.currentTarget.CLOSING) {
                     console.log("Ws error: " + e);
-                    rolld.client.serverDisconnectMessage();
-                    rolld.client.setDisconnected();
-                } else {
-                    messageSocketClose();
                 }
+                messageSocketClose(e);
             }
 
             let messageSocketClose = function(e) {
-                rolld.client.serverDisconnectMessage();
+                // A socket can fire both error and close. Only disconnect the active socket once.
+                if (e.currentTarget !== messageSocket) {
+                    return;
+                }
+
                 messageSocketReady = false;
                 messageSocket = null;
+                rolld.client.serverDisconnectMessage();
                 rolld.client.setDisconnected();
             }
 
