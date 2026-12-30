@@ -67,19 +67,21 @@
                     </div>
                 </div>
                 <div class="columns">
-                    <div class="column col-3" style="border-width: 1px; margin-right: .5em">
+                    <div class="column col-3 col-sm-5" style="border-width: 1px; margin-right: .5em">
                         <h4>Start a new session</h4>
                         <label class="form-label" for="new-session-count">Participants</label>
                         <input class="form-input connected-only" type="number" id="start-count"
                                 placeholder="# of participants" />
                         <br/>
                         <button id="new-session-start" class="btn connected-only">Start</button>
-                        <div id="startResults">
+                        <div id="startResults" style="display: none">
                                 <p>
                                 The ID for your new session is
                                 <span id="session-id-share"></span>.
                                 Give it to the other players.
                                 </p>
+                            <button type="button" id="copy-session-id" class="btn">Copy ID</button>
+                            <div id="copy-status" role="status"></div>
                         </div>
                     </div>
                     <div class="divider-vert" data-content="OR"></div>
@@ -284,6 +286,7 @@
                 if (data != "") {
                     sessionToken = data;
                     $("#session-id-share").text(sessionToken);
+                    $("#copy-status").text("");
                     $("#startResults").show();
                     $("#sessionid").val(sessionToken);
                 } else {
@@ -535,6 +538,22 @@
                     e.preventDefault();
                     $("#new-session-start").addClass("loading");
                     rolld.server.startNewSession($("#start-count").val());
+                });
+
+                $("#copy-session-id").click(async function() {
+                    const share = document.getElementById("session-id-share");
+                    const id = share.textContent;
+                    try {
+                        await navigator.clipboard.writeText(id);
+                        if (id === share.textContent) {
+                            $("#copy-status").text("ID copied.");
+                        }
+                    } catch (error) {
+                        if (id === share.textContent && $("#startResults").is(":visible")) {
+                            window.getSelection().selectAllChildren(share);
+                            $("#copy-status").text("Copy the selected ID manually.");
+                        }
+                    }
                 });
 
                 $("#new-connection-start").click(function(e) {
