@@ -6,6 +6,13 @@
     
     `cd server; go build`
 
+    To include the release in the response to the client's `version` command, build
+    from the `server` directory with:
+
+    `go build -ldflags "-X github.com/adamcrossland/rolld/rolldcomm.version=$(git describe --tags --always --dirty)"`
+
+    A plain `go build` reports `rolld dev`.
+
 3. Copy the executable, `server` and the
 client file `rolld-client.html` to wherever they will live on your server.
 
