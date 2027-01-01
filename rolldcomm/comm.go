@@ -10,6 +10,9 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+// Release builds set version at link time (see INSTALL.md).
+var version = "dev"
+
 // ConnectionInfo comprises information about an individual participant
 // in a Session
 type ConnectionInfo struct {
@@ -126,12 +129,9 @@ func (conn ConnectionInfo) sendCommand(commandParts []string) string {
 }
 
 func sharedProcessor(session *CommSession) {
-	stillTicking := true
-
 	log.Printf("Shared processor started for session %s\n", session.ID)
 
-	for stillTicking {
-		nextMessage := <-session.Commands
+	for nextMessage := range session.Commands {
 		log.Printf("Received command: %s\n", nextMessage)
 		commandParts := strings.Split(nextMessage, " ")
 
@@ -181,6 +181,13 @@ func sharedProcessor(session *CommSession) {
 			joinMessage := fmt.Sprintf("%s has joined.", data)
 			session.broadcastMessage(joinMessage)
 			session.Commands <- "0 members" // Force a members update
+
+		case "version":
+			if conn := session.Connections[issuer]; conn != nil {
+				if err := conn.Connection.WriteMessage(websocket.TextMessage, []byte("rolld "+version)); err != nil {
+					log.Printf("Error sending server version: %v", err)
+				}
+			}
 
 		case "members":
 			if session.members == "" {
